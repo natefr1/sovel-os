@@ -36,7 +36,7 @@ mes() { # mes <name> <meson options>
     # Options come and go between versions; say which ones no longer exist.
     for o in "${@:2}"; do
         case $o in -Dauto_features=* | -Ddefault_library=*) use+=("$o"); continue ;; esac
-        if cat "out/src/$1"/meson{.options,_options.txt} 2> /dev/null | tr -d '\n' | grep -qE "option\([[:space:]]*'$(sed 's/^-D//; s/=.*//' <<< "$o")'"; then use+=("$o"); else echo "  $1 has no option $o"; fi
+        if cat "out/src/$1"/meson{.options,_options.txt} 2> /dev/null | tr -d '\n' | grep -E "option\([[:space:]]*'$(sed 's/^-D//; s/=.*//' <<< "$o")'" > /dev/null; then use+=("$o"); else echo "  $1 has no option $o"; fi
     done
     log meson setup "out/src/$1/b" "out/src/$1" --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release --wrap-mode=nodownload "${use[@]}"
     log ninja -C "out/src/$1/b" install
