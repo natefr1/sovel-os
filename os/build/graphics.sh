@@ -72,7 +72,8 @@ cp -a "$sys"/usr/lib/*.so* "$sys"/usr/lib/{udev,gbm} "$out/lib/"
 [ -d "$sys/usr/lib/dri" ] && cp -a "$sys/usr/lib/dri" "$out/lib/"
 rm -f "$out"/lib/libwayland-cursor* "$out"/lib/libudev.la
 cp "$sys"/usr/bin/{udevd,udevadm,seatd} "$out/bin/" 2> /dev/null || cp "$(find "$sys" -name udevd -type f)" "$(find "$sys" -name udevadm -type f)" "$sys/usr/bin/seatd" "$out/bin/"
-cp -aL "$sys/usr/share/X11/xkb" "$out/share/X11/xkb"
+# X11/xkb is a link with the final path in it, so take the folder it stands for.
+cp -aL "$sys"/usr/share/xkeyboard-config-2 "$out/share/X11/xkb"
 cp -a "$sys"/usr/share/libinput/. "$out/share/libinput/"
 [ -d "$sys/usr/share/drirc.d" ] && cp -a "$sys/usr/share/drirc.d" "$out/share/"
 cp out/src/inter/extras/ttf/Inter-{Light,Regular,Medium,SemiBold,Bold}.ttf out/src/jetbrains-mono/fonts/ttf/JetBrainsMono-{Regular,Bold}.ttf "$out/share/fonts/"
