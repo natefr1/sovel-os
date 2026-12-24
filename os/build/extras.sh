@@ -35,6 +35,8 @@ mes() { # mes <name> <meson options>
     log meson setup "out/src/$1/b" "out/src/$1" --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release --wrap-mode=nodownload "${@:2}"
     log ninja -C "out/src/$1/b" install
 }
+# X.org's projects are moving from one build tool to the other.
+either() { if [ -x "out/src/$1/configure" ]; then auto "$1" --disable-static --disable-docs --disable-specs --disable-devel-docs --disable-freetype; else mes "$1" -Dauto_features=disabled; fi; fix; }
 zlib() { echo zlib; pushd out/src/zlib > /dev/null; log ./configure --prefix=/usr --libdir=/usr/lib; log make -j"$(nproc)"; log make install; popd > /dev/null; }
 license() { for n in "$@"; do for f in COPYING LICENSE LICENCE COPYING.txt LICENSE.txt license.terms COPYING.LGPLv2.1; do [ -f "out/src/$n/$f" ] && cp "out/src/$n/$f" "$out/share/licenses/$n.txt" && break; done; done; }
 eudev() { auto eudev --disable-static --sbindir=/usr/bin --sysconfdir=/etc --with-rootprefix=/usr --with-rootlibdir=/usr/lib --with-rootlibexecdir=/usr/lib/udev --disable-manpages --disable-kmod --disable-blkid --disable-selinux --disable-mtd_probe --disable-tpm2 --disable-hwdb; }
@@ -74,7 +76,7 @@ sound)
     mes pipewire -Dauto_features=disabled -Dsession-managers='[]' -Dspa-plugins=enabled -Dalsa=enabled -Dpipewire-alsa=enabled -Dudev=enabled -Ddbus=enabled \
         -Daudioconvert=enabled -Daudiomixer=enabled -Daudiotestsrc=enabled -Dcontrol=enabled -Dsupport=enabled -Drlimits-install=false -Dudevrulesdir=/usr/lib/udev/rules.d
     mes wireplumber -Dauto_features=disabled -Dintrospection=disabled -Ddoc=disabled -Dsystem-lua=true -Dsystem-lua-version=5.4 -Dsystemd=disabled -Delogind=disabled -Dtests=false
-    cp -a "$sys"/usr/bin/{pipewire,pipewire-pulse,pw-cat,pw-play,pw-record,pw-dump,pw-cli,pw-link,pw-metadata,wireplumber,wpctl,dbus-daemon,dbus-send,dbus-monitor,dbus-run-session,gdbus} "$out/bin/"
+    cp -a "$sys"/usr/bin/{pipewire,pipewire-pulse,pw-dump,pw-cli,pw-link,pw-metadata,wireplumber,wpctl,dbus-daemon,dbus-send,dbus-monitor,dbus-run-session,gdbus} "$out/bin/"
     for l in lib{glib,gobject,gio,gmodule}-2.0 libffi libpcre2-8 libz libasound libdbus-1 libexpat libpipewire-0.3 libwireplumber-0.5; do cp -a "$sys"/usr/lib/$l.so* "$out/lib/"; done
     cp -a "$sys"/usr/lib/{pipewire-0.3,spa-0.2,wireplumber-0.5,alsa-lib} "$out/lib/"
     cp -a "$sys"/usr/share/{alsa,pipewire,wireplumber,alsa-card-profile,dbus-1} "$out/share/"
@@ -99,13 +101,13 @@ x11)
     mkdir -p "$sys/usr/share/pkgconfig"; fix
     mes wayland-protocols -Dtests=false; fix
     mes xorgproto; fix
-    auto xcb-proto; fix
+    either xcb-proto
     PYTHONPATH=$(dirname "$(find "$sys" -type d -name xcbgen)"); export PYTHONPATH
     sed -i "s|^pythondir=.*|pythondir=$PYTHONPATH|" "$sys"/usr/share/pkgconfig/xcb-proto.pc
-    for l in libxau libxdmcp libxcb xtrans libx11 libxext libfontenc libxkbfile libxshmfence; do auto $l --disable-static --disable-docs --disable-specs; fix; done
-    auto font-util; fix
-    auto libxfont2 --disable-static --disable-freetype --disable-devel-docs; fix
-    auto xkbcomp; fix
+    for l in libxau libxdmcp libxcb xtrans libx11 libxext libfontenc libxkbfile libxshmfence; do either $l; done
+    either font-util
+    either libxfont2
+    either xkbcomp
     mes libxcvt; fix
     mes pixman -Dauto_features=disabled -Dtests=disabled -Ddemos=disabled; fix
     # Without glamor X apps are drawn by the processor.
