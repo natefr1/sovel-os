@@ -139,13 +139,15 @@ python)
     echo python; pushd out/src/python > /dev/null
     export CPPFLAGS="-I$sys/usr/include -I$here/include" LDFLAGS="-L$sys/usr/lib -L$here/lib -Wl,-rpath,$app/lib -Wl,-rpath-link,$sys/usr/lib:$here/lib"
     export TCLTK_CFLAGS="-I$here/include" TCLTK_LIBS="-L$here/lib -ltk8.6 -ltcl8.6"
-    log env LD_LIBRARY_PATH="$sys/usr/lib:$here/lib" ./configure --prefix=$app --disable-test-modules --with-openssl="$sys/usr" --with-ensurepip=install
+    log env LD_LIBRARY_PATH="$sys/usr/lib:$here/lib" ./configure --prefix=$app --disable-test-modules --with-openssl="$sys/usr" --with-ensurepip=install \
+        $(for m in _curses _curses_panel _sqlite3 readline _zstd _gdbm _dbm _uuid _lzma _bz2; do echo "py_cv_module_$m=n/a"; done)
     log env LD_LIBRARY_PATH="$sys/usr/lib:$here/lib" make -j"$(nproc)"
     log env LD_LIBRARY_PATH="$sys/usr/lib:$here/lib" make install; popd > /dev/null
     # Links cannot be packed, so take what they stand for; and leave out what only builders need.
     out=$root/out/python/files; mkdir -p "$out"
     tar -C "$here" -chf - --exclude='*.a' --exclude=__pycache__ --exclude='share/man' --exclude='./man' --exclude='lib/tk8.6/demos' --exclude='lib/tcl8.6/tzdata' --exclude='lib/pkgconfig' \
         --exclude='idlelib' --exclude='turtledemo' --exclude='lib/python3.*/config-*' --exclude='include/tcl*' --exclude='include/tk*' . | tar -C "$out" -xf -
+    chmod -R u+w "$out"
     for m in _tkinter _ssl _hashlib _ctypes zlib; do ls "$out"/lib/python3.*/lib-dynload/$m.* > /dev/null || { echo "missing module: $m"; exit 1; }; done
     ;;
 fonts)
