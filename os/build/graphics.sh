@@ -21,7 +21,7 @@ if [ "$1" = llvm ]; then
 fi
 
 rm -rf "$sys" out/graphics
-mkdir -p "$sys"
+mkdir -p "$sys" out/src
 export PKG_CONFIG_LIBDIR=$sys/usr/lib/pkgconfig:$sys/usr/share/pkgconfig PKG_CONFIG_SYSROOT_DIR=$sys
 export CFLAGS="-O2 -I$sys/usr/include" CXXFLAGS="-O2 -I$sys/usr/include" LDFLAGS="-L$sys/usr/lib -Wl,-rpath-link,$sys/usr/lib" DESTDIR=$sys
 export PATH=$sys/usr/bin:$llvm/bin:$PATH LD_LIBRARY_PATH=$sys/usr/lib
