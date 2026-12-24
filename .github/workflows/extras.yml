@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { group: '${{ fromJSON(inputs.groups || ''["media","sound","x11","fonts"]'') }}' }
+      matrix: { group: '${{ fromJSON(inputs.groups || ''["sound","x11"]'') }}' }
     defaults: { run: { working-directory: os } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

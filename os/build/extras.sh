@@ -64,6 +64,8 @@ sound)
     mes glib -Dauto_features=disabled -Dtests=false -Dglib_debug=disabled
     # Others ask these files where glib's own tools are.
     sed -i "s|^bindir=.*|bindir=$sys/usr/bin|" "$sys"/usr/lib/pkgconfig/g*-2.0.pc
+    # They need this glib, not the older one of the build machine.
+    export LD_LIBRARY_PATH=$sys/usr/lib
     echo lua; log make -C out/src/lua -j"$(nproc)" linux MYCFLAGS=-fPIC
     log make -C out/src/lua install INSTALL_TOP="$sys/usr"
     printf 'prefix=/usr\nName: Lua\nDescription: Lua\nVersion: 5.4.8\nLibs: -L${prefix}/lib -llua -lm -ldl\nCflags: -I${prefix}/include\n' | tee "$sys/usr/lib/pkgconfig/lua-5.4.pc" > "$sys/usr/lib/pkgconfig/lua.pc"
@@ -92,7 +94,7 @@ x11)
     mes libdrm -Dauto_features=disabled -Dman-pages=disabled -Dtests=false
     mes wayland -Dtests=false -Ddocumentation=false -Ddtd_validation=false
     # From here pkg-config files name where things are now, since some projects read paths out of them.
-    fix() { sed -i "s|^prefix=/usr\$|prefix=$sys/usr|; s|=/usr/|=$sys/usr/|" "$sys"/usr/{lib,share}/pkgconfig/*.pc; }
+    fix() { find "$sys/usr" -name '*.pc' -exec sed -i "s|^prefix=/usr\$|prefix=$sys/usr|; s|=/usr/|=$sys/usr/|" {} \;; }
     export PKG_CONFIG_SYSROOT_DIR=
     mkdir -p "$sys/usr/share/pkgconfig"; fix
     mes wayland-protocols -Dtests=false; fix
