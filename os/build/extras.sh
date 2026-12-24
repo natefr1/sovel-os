@@ -32,7 +32,13 @@ auto() { # auto <name> <configure options>
 }
 mes() { # mes <name> <meson options>
     echo "$1"
-    log meson setup "out/src/$1/b" "out/src/$1" --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release --wrap-mode=nodownload "${@:2}"
+    local o use=()
+    # Options come and go between versions; say which ones no longer exist.
+    for o in "${@:2}"; do
+        case $o in -Dauto_features=* | -Ddefault_library=*) use+=("$o"); continue ;; esac
+        if cat "out/src/$1"/meson{.options,_options.txt} 2> /dev/null | tr -d '\n' | grep -qE "option\([[:space:]]*'$(sed 's/^-D//; s/=.*//' <<< "$o")'"; then use+=("$o"); else echo "  $1 has no option $o"; fi
+    done
+    log meson setup "out/src/$1/b" "out/src/$1" --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release --wrap-mode=nodownload "${use[@]}"
     log ninja -C "out/src/$1/b" install
 }
 # X.org's projects are moving from one build tool to the other.
