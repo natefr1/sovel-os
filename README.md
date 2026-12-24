@@ -7,7 +7,7 @@ This repository holds the build steps and the open-source parts of Sovel:
 
 - `os/build/sources.txt`: the exact upstream versions Sovel uses, with their checksums
 - `os/kernel/sovel.config`: the settings for Sovel Core, which is upstream Linux with this configuration
-- `os/build`: how the kernel, glibc, BusyBox and the graphics and input libraries are built
+- `os/build`: how the kernel, glibc, BusyBox the graphics and input libraries, media codecs, sound, Xwayland, Python and fonts are built
 
 The projects listed in `sources.txt` keep their own licenses. Sovel's own programs are not open source and are not in this repository.
 
