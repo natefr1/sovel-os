@@ -1,0 +1,36 @@
+name: Extras
+
+on:
+  push:
+    branches: [main]
+    paths: ['os/build/extras.sh', '.github/workflows/extras.yml']
+  workflow_dispatch:
+    inputs:
+      groups: { description: 'Which to build, as a JSON list', default: '["media","sound","x11","fonts"]' }
+
+permissions:
+  contents: read
+
+jobs:
+  extras:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { group: '${{ fromJSON(inputs.groups || ''["media","sound","x11","fonts"]'') }}' }
+    defaults: { run: { working-directory: os } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq bison flex gperf ninja-build nasm gettext autoconf automake libtool xutils-dev python3-venv > /dev/null
+          python3 -m venv ~/tools
+          ~/tools/bin/pip install -q meson==1.9.1 packaging==25.0
+          echo "$HOME/tools/bin" >> "$GITHUB_PATH"
+      - run: build/extras.sh ${{ matrix.group }}
+      - if: matrix.group == 'x11'
+        run: build/extras.sh python
+      - run: tar -cf extra.tar out/${{ matrix.group }} $([ -d out/python ] && echo out/python)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: 'extra-${{ matrix.group }}', path: os/extra.tar, retention-days: 14 }

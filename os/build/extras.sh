@@ -62,6 +62,8 @@ sound)
     auto expat --disable-static --without-docbook --without-examples --without-tests
     eudev
     mes glib -Dauto_features=disabled -Dtests=false -Dglib_debug=disabled
+    # Others ask these files where glib's own tools are.
+    sed -i "s|^bindir=.*|bindir=$sys/usr/bin|" "$sys"/usr/lib/pkgconfig/g*-2.0.pc
     echo lua; log make -C out/src/lua -j"$(nproc)" linux MYCFLAGS=-fPIC
     log make -C out/src/lua install INSTALL_TOP="$sys/usr"
     printf 'prefix=/usr\nName: Lua\nDescription: Lua\nVersion: 5.4.8\nLibs: -L${prefix}/lib -llua -lm -ldl\nCflags: -I${prefix}/include\n' | tee "$sys/usr/lib/pkgconfig/lua-5.4.pc" > "$sys/usr/lib/pkgconfig/lua.pc"
@@ -84,7 +86,7 @@ x11)
     zlib
     echo openssl; pushd out/src/openssl > /dev/null
     log ./Configure linux-x86_64 --prefix=/usr --libdir=lib --openssldir=/etc/ssl shared no-tests no-docs no-legacy
-    log make -j"$(nproc)"; log make install_sw; popd > /dev/null
+    log make -j"$(nproc)"; log make install_sw DESTDIR="$sys"; popd > /dev/null
     auto expat --disable-static --without-docbook --without-examples --without-tests
     auto libffi --disable-static --disable-docs --disable-multi-os-directory
     mes libdrm -Dauto_features=disabled -Dman-pages=disabled -Dtests=false
