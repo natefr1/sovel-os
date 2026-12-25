@@ -49,7 +49,9 @@ eudev() { auto eudev --disable-static --sbindir=/usr/bin --sysconfdir=/etc --wit
 
 case $group in
 media)
-    get ffmpeg x264 libvpx opus lame dav1d
+    get zlib ffmpeg x264 libvpx opus lame dav1d
+    # Built in, for PNG pictures and some films.
+    CFLAGS="-O2 -fPIC" zlib; find "$sys/usr/lib" -name 'libz.so*' -delete
     auto x264 --enable-static --disable-cli --enable-pic
     auto libvpx --enable-static --disable-shared --enable-pic --disable-examples --disable-tools --disable-docs --disable-unit-tests --enable-vp9-highbitdepth
     auto opus --enable-static --disable-shared --disable-doc --disable-extra-programs
@@ -57,10 +59,10 @@ media)
     mes dav1d -Ddefault_library=static -Denable_tools=false -Denable_tests=false
     # The programs share these libraries, so the codecs are there only once. Nothing in them uses the network.
     auto ffmpeg --enable-shared --disable-static --disable-doc --disable-debug --disable-network --disable-ffplay --disable-autodetect --enable-gpl \
-        --enable-libx264 --enable-libvpx --enable-libopus --enable-libmp3lame --enable-libdav1d --pkg-config-flags=--static --extra-libs='-lpthread -lm'
+        --enable-libx264 --enable-libvpx --enable-libopus --enable-libmp3lame --enable-libdav1d --enable-zlib --pkg-config-flags=--static --extra-libs='-lpthread -lm'
     cp -a "$sys"/usr/bin/{ffmpeg,ffprobe} "$out/bin/"
     find "$sys/usr/lib" -maxdepth 1 \( -name 'libav*.so*' -o -name 'libsw*.so*' -o -name 'libpostproc.so*' \) -exec cp -a {} "$out/lib/" \;
-    license ffmpeg x264 libvpx opus lame dav1d
+    license zlib ffmpeg x264 libvpx opus lame dav1d
     ;;
 sound)
     get zlib libffi pcre2 glib lua alsa-lib eudev expat dbus pipewire wireplumber
