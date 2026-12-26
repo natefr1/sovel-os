@@ -153,10 +153,12 @@ python)
     for m in _tkinter _ssl _hashlib _ctypes zlib; do ls "$out"/lib/python3.*/lib-dynload/$m.* > /dev/null || { echo "missing module: $m"; exit 1; }; done
     ;;
 fonts)
-    get liberation
+    get liberation notoemoji
     mkdir -p "$out/share/fonts"
     cp out/src/liberation/Liberation{Sans,Serif}-{Regular,Bold,Italic,BoldItalic}.ttf out/src/liberation/LiberationMono-{Regular,Bold}.ttf "$out/share/fonts/"
     cp out/src/liberation/LICENSE "$out/share/licenses/Liberation.txt"
+    cp out/src/notoemoji/*.ttf "$out/share/fonts/NotoEmoji.ttf"
+    printf 'Noto Emoji. Copyright 2013 Google LLC. SIL Open Font License 1.1, https://openfontlicense.org\n' > "$out/share/licenses/NotoEmoji.txt"
     ;;
 *) echo "use: extras.sh media | sound | x11 | python | fonts" >&2; exit 2 ;;
 esac

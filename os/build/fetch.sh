@@ -13,6 +13,7 @@ only=()
 [ "$1" = linux ] && only=(--exclude='linux-*/Documentation/*/*' --exclude='linux-*/tools/testing/selftests/*/*')
 [ "$1" = llvm ] && only=(--wildcards 'llvm-project-*/llvm/*' 'llvm-project-*/cmake/*' 'llvm-project-*/third-party/*' --exclude='llvm-project-*/llvm/test/*')
 case $file in
+*.ttf) cp "$file" "out/src/$1/" ;;
 *.zip) python3 -m zipfile -e "$file" "out/src/$1" ;;
 *) tar -xf "$file" -C "out/src/$1" --strip-components=1 "${only[@]}" ;;
 esac
